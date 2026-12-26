@@ -876,6 +876,90 @@
       border-top: 1px dashed rgba(255, 255, 255, 0.1);
       padding-top: 15px;
     }
+
+    /* Responsive Layout Helpers (no change on mobile) */
+    .desktop-layout,
+    .desktop-col-left,
+    .desktop-col-right {
+      display: contents;
+    }
+
+    @media (min-width: 900px) {
+      body {
+        padding: 28px 24px;
+      }
+
+      .app-container {
+        max-width: 1080px;
+        padding-bottom: 40px;
+      }
+
+      h1 {
+        font-size: 2rem;
+        margin-bottom: 28px;
+      }
+
+      .desktop-layout {
+        display: grid;
+        grid-template-columns: 1fr 1.15fr;
+        gap: 24px;
+        align-items: start;
+      }
+
+      .desktop-col-left,
+      .desktop-col-right {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
+
+      .desktop-col-left .card,
+      .desktop-col-left .summary-grid,
+      .desktop-col-right .card {
+        margin-bottom: 0;
+      }
+
+      .card {
+        padding: 22px 24px;
+      }
+
+      .summary-main h2 {
+        font-size: 2.5rem;
+      }
+
+      .counters-row {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+      }
+
+      .counter-card {
+        padding: 16px 12px;
+      }
+
+      .counter-card h3 {
+        font-size: 1.65rem;
+      }
+
+      .app-footer-row {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 24px;
+        margin-top: 26px;
+        padding-top: 18px;
+        border-top: 1px dashed rgba(255, 255, 255, 0.14);
+      }
+
+      .app-footer-row .terms-trigger-container,
+      .app-footer-row .telegram-contact-box {
+        margin-top: 0;
+      }
+
+      .app-signature {
+        border-top: none;
+        padding-top: 8px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -883,6 +967,8 @@
 <div class="app-container">
   <h1>ওভারটাইম ও বেতন ট্র্যাকার</h1>
 
+  <div class="desktop-layout">
+    <div class="desktop-col-left">
   <div class="card">
     <h2>ওভারটাইম এন্ট্রি করুন</h2>
     <form id="otForm">
@@ -940,6 +1026,9 @@
     </div>
   </div>
 
+    </div><!-- /.desktop-col-left -->
+
+    <div class="desktop-col-right">
   <div class="card salary-card">
     <div class="card-header-with-icon">
       <h2>বেতন ক্যালকুলেটর</h2>
@@ -1030,14 +1119,19 @@
 
   </div>
 
-  <div class="terms-trigger-container">
-    <button type="button" class="terms-link-btn" onclick="openTermsModal()">Terms & Conditions (শর্তাবলী ও নীতিমালা)</button>
-  </div>
+    </div><!-- /.desktop-col-right -->
+  </div><!-- /.desktop-layout -->
 
-  <div class="telegram-contact-box">
-    <a href="https://t.me/updetezon" target="_blank" class="telegram-btn">
-      💬 Contact Us
-    </a>
+  <div class="app-footer-row">
+    <div class="terms-trigger-container">
+      <button type="button" class="terms-link-btn" onclick="openTermsModal()">Terms & Conditions (শর্তাবলী ও নীতিমালা)</button>
+    </div>
+
+    <div class="telegram-contact-box">
+      <a href="https://t.me/updetezon" target="_blank" class="telegram-btn">
+        💬 Contact Us
+      </a>
+    </div>
   </div>
 
   <div class="app-signature">
