@@ -1,0 +1,2024 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ওভারটাইম ও বেতন ট্র্যাকার</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <style>
+    :root {
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --card-bg: rgba(30, 41, 59, 0.85);
+      --border: rgba(255, 255, 255, 0.14);
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%);
+      background-attachment: fixed;
+      color: var(--text-main);
+      margin: 0;
+      padding: 16px;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      top: -10%;
+      left: -10%;
+      width: 350px;
+      height: 350px;
+      background: rgba(59, 130, 246, 0.22);
+      filter: blur(110px);
+      border-radius: 50%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      bottom: -10%;
+      right: -10%;
+      width: 350px;
+      height: 350px;
+      background: rgba(168, 85, 247, 0.18);
+      filter: blur(110px);
+      border-radius: 50%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 500px;
+      position: relative;
+      z-index: 1;
+      padding-bottom: 60px;
+    }
+
+    h1 {
+      text-align: center;
+      margin-top: 10px;
+      margin-bottom: 20px;
+      color: #60a5fa;
+      font-size: 1.5rem;
+      font-weight: 700;
+      text-shadow: 0 2px 10px rgba(96, 165, 250, 0.2);
+    }
+
+    h2, h3 {
+      text-align: center;
+      margin-top: 0;
+      margin-bottom: 16px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+      margin-bottom: 20px;
+    }
+
+    .card-header-with-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      margin-bottom: 16px;
+    }
+
+    .card-header-with-icon h2 {
+      margin: 0;
+      color: #f1f5f9;
+    }
+
+    .btn-info-icon {
+      position: absolute;
+      right: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(59, 130, 246, 0.2);
+      color: #60a5fa;
+      border: 1px solid rgba(96, 165, 250, 0.3);
+      font-size: 1.1rem;
+      border-radius: 50%;
+      cursor: pointer;
+      width: 34px;
+      height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      font-weight: bold;
+      transition: all 0.2s;
+    }
+
+    .btn-info-icon:hover {
+      background: rgba(59, 130, 246, 0.4);
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #cbd5e1;
+    }
+
+    .custom-date-trigger {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background-color: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--primary);
+      padding: 8px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.15);
+      transition: all 0.2s;
+    }
+
+    .custom-date-trigger:hover {
+      background-color: rgba(30, 41, 59, 0.95);
+      border-color: #60a5fa;
+    }
+
+    .date-text-display {
+      font-size: 0.95rem;
+      color: #38bdf8;
+      font-weight: 600;
+    }
+
+    .dynamic-calendar-badge {
+      width: 32px;
+      height: 34px;
+      background: #ef4444;
+      border-radius: 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      overflow: hidden;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+
+    .dynamic-calendar-badge .month-tag {
+      background: #dc2626;
+      color: white;
+      font-size: 0.55rem;
+      font-weight: 800;
+      width: 100%;
+      text-align: center;
+      padding: 1px 0;
+      text-transform: uppercase;
+    }
+
+    .dynamic-calendar-badge .day-tag {
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 0.85rem;
+      font-weight: 900;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      box-sizing: border-box;
+      font-size: 0.95rem;
+      background-color: rgba(15, 23, 42, 0.75);
+      color: #f8fafc;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    select option {
+      background-color: #0f172a;
+      color: #f8fafc;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
+    }
+
+    .row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .row .form-group {
+      flex: 1;
+    }
+
+    button {
+      width: 100%;
+      background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+      color: white;
+      border: none;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4);
+      transition: all 0.2s;
+    }
+
+    button:hover {
+      opacity: 0.95;
+      transform: translateY(-1px);
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .btn-archive {
+      background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%);
+      box-shadow: 0 4px 14px rgba(13, 148, 136, 0.3);
+      margin-top: 10px;
+    }
+
+    /* Dropdown Styles (Bills & History) */
+    .history-dropdown-wrapper {
+      margin-top: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.55);
+      overflow: hidden;
+    }
+
+    .btn-history-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      background: rgba(59, 130, 246, 0.16);
+      color: #e2e8f0;
+      border: none;
+      border-radius: 0;
+      padding: 11px 14px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      box-shadow: none;
+      cursor: pointer;
+    }
+
+    .btn-history-toggle:hover {
+      background: rgba(59, 130, 246, 0.26);
+      transform: none;
+    }
+
+    .history-chevron {
+      transition: transform 0.25s ease;
+      font-size: 0.85rem;
+      color: #60a5fa;
+    }
+
+    .history-dropdown-panel {
+      display: none;
+      padding: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .history-dropdown-panel.open {
+      display: block;
+    }
+
+    /* Icon Buttons Inside Archive Modal */
+    .modal-icon-bar {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 16px;
+      margin: 16px 0 6px;
+      padding: 12px 10px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.6);
+    }
+
+    .icon-action-btn {
+      width: 54px;
+      height: 48px;
+      border-radius: 11px;
+      border: none;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      cursor: pointer;
+      transition: transform 0.15s, opacity 0.15s;
+    }
+
+    .icon-action-btn:hover {
+      opacity: 0.92;
+      transform: translateY(-1px);
+    }
+
+    .icon-action-btn svg {
+      width: 24px;
+      height: 24px;
+    }
+
+    .btn-export {
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+    }
+
+    .btn-import {
+      background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.35);
+    }
+
+    .btn-pdf {
+      background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+      box-shadow: 0 4px 12px rgba(220, 38, 38, 0.35);
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .summary-main {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: rgba(30, 41, 59, 0.8);
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      border-radius: 14px;
+      padding: 16px;
+      text-align: center;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    .summary-main h2 {
+      margin: 0;
+      font-size: 2.2rem;
+      color: #60a5fa;
+      font-weight: 800;
+    }
+
+    .summary-main p {
+      margin: 4px 0 0;
+      font-size: 0.875rem;
+      color: #94a3b8;
+      font-weight: 500;
+    }
+
+    .counters-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .counter-card {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 8px;
+      text-align: center;
+      user-select: none;
+    }
+
+    .counter-card h3 {
+      margin: 0;
+      font-size: 1.4rem;
+      color: #38bdf8;
+      font-weight: 700;
+    }
+
+    .counter-card.holiday-count h3 {
+      color: #facc15;
+    }
+
+    .counter-card.tiffin-count h3 {
+      color: #fb923c;
+    }
+
+    .counter-card.night-count h3 {
+      color: #c084fc;
+    }
+
+    .counter-card p {
+      margin: 2px 0 0;
+      font-size: 0.75rem;
+      color: #cbd5e1;
+    }
+
+    .salary-card h2 {
+      color: #4ade80;
+    }
+
+    .breakdown {
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid var(--border);
+      padding: 12px 14px;
+      border-radius: 8px;
+      margin-top: 10px;
+      font-size: 0.875rem;
+      line-height: 1.7;
+    }
+
+    .breakdown div {
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .ot-rate-info {
+      margin-top: 10px;
+      padding: 10px 14px;
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid rgba(34, 197, 94, 0.3);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      color: #4ade80;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .salary-result {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 2px dashed rgba(255, 255, 255, 0.2);
+      text-align: center;
+    }
+
+    .salary-result h3 {
+      font-size: 1.6rem;
+      color: #4ade80;
+      margin: 6px 0 0;
+      font-weight: 800;
+    }
+
+    .table-responsive {
+      overflow-x: auto;
+      margin-top: 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 0.85rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    th, td {
+      padding: 10px 8px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background-color: rgba(15, 23, 42, 0.9);
+      font-weight: 700;
+      color: #cbd5e1;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr.row-holiday-worked {
+      background-color: rgba(22, 101, 52, 0.4) !important;
+      color: #86efac;
+    }
+
+    tr.row-holiday-off {
+      background-color: rgba(146, 64, 14, 0.4) !important;
+      color: #fde047;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .badge-regular { background: rgba(255, 255, 255, 0.1); color: #cbd5e1; }
+    .badge-holiday { background: rgba(234, 179, 8, 0.3); color: #fde047; }
+
+    .action-menu-container {
+      position: relative;
+      display: inline-block;
+    }
+
+    .btn-action-trigger {
+      background: rgba(255, 255, 255, 0.15);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      font-size: 1.1rem;
+      border-radius: 50%;
+      cursor: pointer;
+      width: 32px;
+      height: 32px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      box-shadow: none;
+    }
+
+    .action-dropdown {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: 100%;
+      background: #1e293b;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 8px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6);
+      z-index: 99;
+      min-width: 100px;
+      overflow: hidden;
+    }
+
+    tr:last-child .action-dropdown,
+    tr:nth-last-child(2) .action-dropdown {
+      top: auto;
+      bottom: 100%;
+      margin-bottom: 4px;
+    }
+
+    .action-dropdown.show {
+      display: block;
+    }
+
+    .action-dropdown button {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 10px 12px;
+      font-size: 0.85rem;
+      border: none;
+      border-bottom: 1px solid var(--border);
+      background: transparent;
+      border-radius: 0;
+      box-shadow: none;
+      white-space: nowrap;
+    }
+
+    .action-dropdown button:last-child {
+      border-bottom: none;
+    }
+
+    .action-dropdown button.btn-edit {
+      color: #60a5fa;
+    }
+
+    .action-dropdown button.btn-delete-menu {
+      color: #f87171;
+    }
+
+    .action-dropdown button:hover {
+      background-color: rgba(255, 255, 255, 0.1);
+    }
+
+    .archive-section {
+      background: rgba(15, 23, 42, 0.5);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 12px;
+      margin-bottom: 12px;
+    }
+
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0, 0, 0, 0.75);
+      z-index: 100;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #1e293b;
+      border: 1px solid var(--border);
+      padding: 22px;
+      border-radius: 16px;
+      width: 90%;
+      max-width: 420px;
+      max-height: 85vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 30px rgba(0, 0, 0, 0.5);
+      color: var(--text-main);
+    }
+
+    .modal-box p {
+      margin-top: 0;
+      font-size: 0.95rem;
+      color: var(--text-main);
+    }
+
+    .modal-buttons {
+      display: flex;
+      gap: 10px;
+      margin-top: 15px;
+    }
+
+    .btn-modal-cancel {
+      background: rgba(255, 255, 255, 0.1);
+      color: #cbd5e1;
+      box-shadow: none;
+    }
+
+    .btn-modal-ok {
+      background: var(--primary);
+    }
+
+    .btn-modal-danger {
+      background: var(--danger);
+      box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4);
+    }
+
+    .calendar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      gap: 6px;
+    }
+
+    .calendar-selects {
+      display: flex;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .calendar-selects select {
+      padding: 6px 8px;
+      font-size: 0.85rem;
+      border-radius: 6px;
+      border: 1px solid var(--primary);
+      background: #0f172a;
+      color: #38bdf8;
+      font-weight: bold;
+    }
+
+    .calendar-nav-btn {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid var(--border);
+      color: #f8fafc;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: none;
+      padding: 0;
+      flex-shrink: 0;
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      text-align: center;
+    }
+
+    .calendar-day-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #94a3b8;
+      padding: 4px 0;
+    }
+
+    .calendar-day-btn {
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid var(--border);
+      color: #f8fafc;
+      padding: 8px 0;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      box-shadow: none;
+      position: relative;
+      transition: all 0.2s;
+    }
+
+    .calendar-day-btn.hover:not(.disabled) {
+      background: var(--primary);
+    }
+
+    .calendar-day-btn.is-today {
+      border: 2px solid #38bdf8;
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.6);
+      font-weight: bold;
+    }
+
+    .calendar-day-btn.disabled {
+      background: rgba(34, 197, 94, 0.15) !important;
+      border-color: rgba(34, 197, 94, 0.4) !important;
+      color: #4ade80 !important;
+      opacity: 0.55;
+      cursor: not-allowed !important;
+      text-decoration: line-through;
+    }
+
+    .calendar-day-btn.disabled::after {
+      content: '✓';
+      position: absolute;
+      top: 1px;
+      right: 3px;
+      font-size: 0.6rem;
+      color: #22c55e;
+    }
+
+    .rules-content {
+      font-size: 0.85rem;
+      line-height: 1.6;
+      text-align: left;
+      color: #cbd5e1;
+    }
+
+    .rules-content h3 {
+      font-size: 1.05rem;
+      color: #60a5fa;
+      margin-bottom: 12px;
+    }
+
+    .rules-summary-box {
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      margin-top: 10px;
+      font-size: 0.8rem;
+    }
+
+    .terms-trigger-container {
+      text-align: center;
+      margin-top: 15px;
+    }
+
+    .terms-link-btn {
+      background: none;
+      border: none;
+      color: #60a5fa;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: underline;
+      padding: 5px 10px;
+      box-shadow: none;
+      width: auto;
+    }
+    .terms-link-btn:hover {
+      color: #93c5fd;
+      opacity: 1;
+      transform: none;
+    }
+
+    .telegram-contact-box {
+      text-align: center;
+      margin-top: 15px;
+    }
+
+    .telegram-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
+      color: white;
+      text-decoration: none;
+      padding: 10px 20px;
+      border-radius: 25px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      box-shadow: 0 4px 14px rgba(14, 165, 233, 0.4);
+      transition: all 0.2s;
+      width: auto;
+    }
+
+    .telegram-btn:hover {
+      opacity: 0.9;
+      transform: translateY(-1px);
+    }
+
+    .terms-modal-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #60a5fa;
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-top: 0;
+      margin-bottom: 14px;
+    }
+
+    .terms-modal-body {
+      font-size: 0.875rem;
+      color: #cbd5e1;
+      line-height: 1.6;
+      text-align: left;
+    }
+
+    .terms-modal-body p {
+      margin-bottom: 12px;
+      color: #cbd5e1;
+    }
+
+    .btn-agree {
+      background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+      margin-top: 10px;
+    }
+
+    .app-signature {
+      text-align: center;
+      margin-top: 15px;
+      font-size: 0.85rem;
+      color: #f8fafc;
+      letter-spacing: 0.5px;
+      border-top: 1px dashed rgba(255, 255, 255, 0.1);
+      padding-top: 15px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-container">
+  <h1>ওভারটাইম ও বেতন ট্র্যাকার</h1>
+
+  <div class="card">
+    <h2>ওভারটাইম এন্ট্রি করুন</h2>
+    <form id="otForm">
+      <div class="form-group">
+        <label>তারিখ সিলেক্ট করুন</label>
+        <div id="customDateBtn" class="custom-date-trigger" onclick="openCalendarModal()">
+          <span id="selectedDateText" class="date-text-display">তারিখ বেছে নিন</span>
+          <div class="dynamic-calendar-badge">
+            <span class="month-tag" id="badgeMonth">SEP</span>
+            <span class="day-tag" id="badgeDay">22</span>
+          </div>
+        </div>
+        <input type="hidden" id="date" required>
+      </div>
+      <div class="row">
+        <div class="form-group">
+          <label for="dayType">দিনের ধরন</label>
+          <select id="dayType">
+            <option value="regular">নিয়মিত দিন</option>
+            <option value="holiday">ছুটির দিন</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="otHours">ওভারটাইম ঘণ্টা</label>
+          <input type="number" step="0.5" id="otHours" placeholder="ঘণ্টা লিখুন" required>
+        </div>
+      </div>
+      <button type="submit">সংরক্ষণ করুন</button>
+    </form>
+  </div>
+
+  <div class="summary-grid">
+    <div class="summary-main">
+      <h2 id="totalOtHours">০</h2>
+      <p>মোট ওভারটাইম (ঘণ্টা)</p>
+    </div>
+    
+    <div class="counters-row">
+      <div class="counter-card">
+        <h3 id="regularDutyDays">০</h3>
+        <p>নিয়মিত ডিউটি (দিন)</p>
+      </div>
+      <div class="counter-card holiday-count">
+        <h3 id="holidayDutyDays">০</h3>
+        <p>শুক্রবার/ছুটির ডিউটি (দিন)</p>
+      </div>
+      <div class="counter-card tiffin-count">
+        <h3 id="tiffinBillDays">০</h3>
+        <p>টিফিন বিল (দিন)</p>
+      </div>
+      <div class="counter-card night-count">
+        <h3 id="nightBillDays">০</h3>
+        <p>নাইট বিল (দিন)</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card salary-card">
+    <div class="card-header-with-icon">
+      <h2>বেতন ক্যালকুলেটর</h2>
+      <button type="button" class="btn-info-icon" onclick="openRulesModal()" title="বেতন ও ওটি হিসাবের নিয়মাবলি">ℹ️</button>
+    </div>
+
+    <div class="form-group">
+      <label for="grossSalary">মোট বেতন (Gross Salary)</label>
+      <input type="number" id="grossSalary" placeholder="মোট বেতন লিখুন">
+    </div>
+
+    <div class="history-dropdown-wrapper">
+      <button type="button" id="billsDropdownBtn" class="btn-history-toggle" onclick="toggleBillsDropdown()">
+        <span>💰 টিফিন, নাইট বিল ও হাজিরা বোনাস বসান</span>
+        <span id="billsChevron" class="history-chevron">▼</span>
+      </button>
+      <div id="billsDropdownPanel" class="history-dropdown-panel">
+        <div class="row">
+          <div class="form-group">
+            <label for="tiffinRateInput">১. টিফিন বিল (প্রতিদিন)</label>
+            <input type="number" step="any" id="tiffinRateInput" placeholder="প্রতিদিন টাকা">
+          </div>
+          <div class="form-group">
+            <label for="nightRateInput">২. নাইট বিল (প্রতিদিন)</label>
+            <input type="number" step="any" id="nightRateInput" placeholder="প্রতিদিন টাকা">
+          </div>
+        </div>
+        <div class="form-group" style="margin-bottom: 0;">
+          <label for="attendanceBonusInput">৩. হাজিরা বোনাস (পুরো মাস)</label>
+          <input type="number" step="any" id="attendanceBonusInput" placeholder="মাসিক হাজিরা বোনাস লিখুন">
+        </div>
+      </div>
+    </div>
+
+    <div class="breakdown">
+      <div><span>মূল বেতন (Basic):</span> <strong id="basicSalaryText">৳ ০.০০</strong></div>
+      <div><span>বাড়ি ভাড়া:</span> <strong id="houseRentText">৳ ০.০০</strong></div>
+      <div><span>মোট নির্ধারিত ভাতা:</span> <strong id="totalAmountText">৳ ০.০০</strong></div>
+      <div><span>মোট ওভারটাইমের টাকা:</span> <strong id="calculatedOtRateEl">৳ ০.০০</strong></div>
+      <div id="tiffinRow" style="display: none;"><span>মোট টিফিন বিল:</span> <strong id="totalTiffinAmountEl">৳ ০.০০</strong></div>
+      <div id="nightRow" style="display: none;"><span>মোট নাইট বিল:</span> <strong id="totalNightAmountEl">৳ ০.০০</strong></div>
+      <div id="bonusRow" style="display: none;"><span>হাজিরা বোনাস:</span> <strong id="totalBonusAmountEl">৳ ০.০০</strong></div>
+    </div>
+
+    <div class="ot-rate-info">
+      <span>ওভারটাইম রেট (প্রতি ঘণ্টা):</span>
+      <span id="otRateText">৳ ০.০০</span>
+    </div>
+
+    <div class="salary-result">
+      <strong>মোট প্রাপ্ত আয় (বেতন + OT + টিফিন + নাইট + বোনাস):</strong>
+      <h3 id="totalEarningsEl">৳ ০.০০</h3>
+    </div>
+
+    <div class="archive-section">
+      <div class="form-group">
+        <label for="monthFilter">মাস অনুযায়ী ফিল্টার করুন:</label>
+        <select id="monthFilter">
+        </select>
+      </div>
+      <button id="archiveBtn" class="btn-archive" type="button">চলতি মাসের হিসেব সেভ ও নতুন মাস শুরু করুন</button>
+    </div>
+
+    <div class="history-dropdown-wrapper">
+      <button type="button" id="historyDropdownBtn" class="btn-history-toggle" onclick="toggleHistoryDropdown()">
+        <span id="historyDropdownLabel">📋 ওভারটাইম হিস্ট্রি দেখুন</span>
+        <span id="historyChevron" class="history-chevron">▼</span>
+      </button>
+      <div id="historyDropdownPanel" class="history-dropdown-panel">
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>তারিখ</th>
+                <th>দিন</th>
+                <th>ধরন</th>
+                <th>ঘণ্টা</th>
+                <th>অ্যাকশন</th>
+              </tr>
+            </thead>
+            <tbody id="logTable">
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+
+  </div>
+
+  <div class="terms-trigger-container">
+    <button type="button" class="terms-link-btn" onclick="openTermsModal()">Terms & Conditions (শর্তাবলী ও নীতিমালা)</button>
+  </div>
+
+  <div class="telegram-contact-box">
+    <a href="https://t.me/updetezon" target="_blank" class="telegram-btn">
+      💬 Contact Us
+    </a>
+  </div>
+
+  <div class="app-signature">
+    Designed & Developed by MD. SHAHAJAN ISLAM
+  </div>
+</div>
+
+<!-- Calendar Modal -->
+<div id="calendarModal" class="modal-overlay">
+  <div class="modal-box">
+    <div class="calendar-header">
+      <button type="button" class="calendar-nav-btn" onclick="changeMonth(-1)">❮</button>
+      <div class="calendar-selects">
+        <select id="calMonthSelect" onchange="onCalendarSelectChange()"></select>
+        <select id="calYearSelect" onchange="onCalendarSelectChange()"></select>
+      </div>
+      <button type="button" class="calendar-nav-btn" onclick="changeMonth(1)">❯</button>
+    </div>
+    
+    <div class="calendar-grid">
+      <div class="calendar-day-label">রবি</div>
+      <div class="calendar-day-label">সোম</div>
+      <div class="calendar-day-label">মঙ্গল</div>
+      <div class="calendar-day-label">বুধ</div>
+      <div class="calendar-day-label">বৃহঃ</div>
+      <div class="calendar-day-label">শুক্র</div>
+      <div class="calendar-day-label">শনি</div>
+    </div>
+    <div id="calendarDays" class="calendar-grid" style="margin-top: 6px;"></div>
+
+    <div style="margin-top: 15px; font-size: 0.75rem; color: #94a3b8; text-align: center;">
+      <span style="color: #4ade80;">✓ সবুজ চিহ্নিত</span> তারিখগুলোতে ইতোমধ্যেই এন্ট্রি করা হয়েছে (লকড)।
+    </div>
+
+    <div class="modal-buttons" style="margin-top: 15px;">
+      <button type="button" class="btn-modal-cancel" onclick="closeCalendarModal()">বন্ধ করুন</button>
+    </div>
+  </div>
+</div>
+
+<!-- Archive / Save Month Modal (with Export, Import & PDF Icon Buttons) -->
+<div id="archiveModal" class="modal-overlay">
+  <div class="modal-box" style="text-align: center;">
+    <p style="margin-bottom: 6px; line-height: 1.6;">আপনার এই মাসের সকল এন্ট্রি সংরক্ষিত রয়েছে। ফিল্টার থেকে যেকোনো মাসের তথ্য দেখতে পারবেন।</p>
+
+    <div class="modal-icon-bar">
+      <button type="button" class="icon-action-btn btn-export" onclick="exportData()" title="এক্সপোর্ট (JSON)" aria-label="এক্সপোর্ট">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="17 8 12 3 7 8"/>
+          <line x1="12" y1="3" x2="12" y2="15"/>
+        </svg>
+      </button>
+
+      <button type="button" class="icon-action-btn btn-import" onclick="triggerImport()" title="ইমপোর্ট (JSON)" aria-label="ইমপোর্ট">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="7 10 12 15 17 10"/>
+          <line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+      </button>
+
+      <button type="button" class="icon-action-btn btn-pdf" onclick="downloadMonthPDF()" title="নির্বাচিত মাসের PDF" aria-label="PDF ডাউনলোড">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+          <path d="M9 15h6"/>
+          <path d="M9 11h6"/>
+        </svg>
+      </button>
+    </div>
+
+    <input type="file" id="importFileInput" accept=".json,application/json" style="display: none;" onchange="importData(event)">
+
+    <div class="modal-buttons" style="margin-top: 14px;">
+      <button type="button" class="btn-modal-cancel" onclick="closeArchiveModal()">বন্ধ করুন</button>
+    </div>
+  </div>
+</div>
+
+<!-- Warning / Edit / Import Confirm Modal -->
+<div id="warningModal" class="modal-overlay">
+  <div class="modal-box" style="text-align: center;">
+    <p id="modalMsg">আপনি কি এই ওভারটাইম এন্ট্রিটি সংশোধন/এডিট করতে চান?</p>
+    <div class="modal-buttons">
+      <button type="button" class="btn-modal-cancel" onclick="closeModal()">Cancel</button>
+      <button type="button" id="modalConfirmBtn" class="btn-modal-ok">OK</button>
+    </div>
+  </div>
+</div>
+
+<!-- Rules Modal -->
+<div id="rulesModal" class="modal-overlay">
+  <div class="modal-box">
+    <div class="rules-content">
+      <h3>📜 শ্রমিকদের বেতন ও ওভারটাইম হিসাবের সম্পূর্ণ নিয়ম</h3>
+      
+      <p style="font-size: 0.8rem; margin-bottom: 8px;">
+        পোশাক শ্রমিকদের বেতন গ্রেড তালিকা (২০২৬):<br>
+        • <strong>গ্রেড-১:</strong> ২১,৫০০ টাকা (মোট বেতন)<br>
+        • <strong>গ্রেড-২:</strong> ২০,০০০ টাকা (মোট বেতন)<br>
+        • <strong>গ্রেড-৩:</strong> ১৯,২০০ টাকা (মোট বেতন)<br>
+        • <strong>গ্রেড-৪:</strong> ১৭,০০০ টাকা (মোট বেতন)
+      </p>
+
+      <p style="font-size: 0.8rem;">
+        <strong>সরকার নির্ধারিত নির্দিষ্ট ভাতা (সবার জন্য সমান):</strong><br>
+        🍛 খাদ্য ভাতা = ১,৫০০ টাকা<br>
+        🏥 চিকিৎসা ভাতা = ১,০০০ টাকা<br>
+        🚌 যাতায়াত ভাতা = ৭৩০ টাকা<br>
+        <strong>মোট ভাতা:</strong> ১,৫০০ + ১,০০০ + ৭৩০ = <strong>৩,২৩০ টাকা</strong>
+      </p>
+
+      <p style="font-size: 0.8rem;">
+        <strong>মূল বেতন ও বাড়িভাড়া বের করার সূত্র:</strong><br>
+        • প্রথমে মোট বেতন থেকে নির্দিষ্ট ৩,২৩০ টাকা ভাতা বাদ দিতে হবে।<br>
+        • বাড়িভাড়া মূল বেতনের ৫০% (বা অর্ধেক)। তাই অবশিষ্ট টাকা ১.৫ ভাগে ভাগ করলে মূল বেতন পাওয়া যায়।<br>
+        • <strong>মূল বেতন = (মোট বেতন - ৩,২৩০) ÷ ১.৫</strong><br>
+        • <strong>বাড়িভাড়া = মূল বেতন ÷ ২</strong> (বা ৫০%)
+      </p>
+
+      <p style="font-size: 0.8rem;">
+        <strong>ওভারটাইম (OT) হিসাব করার নিয়ম:</strong><br>
+        • মাসে কর্মদিবস = ২৬ দিন (৪ দিন সাপ্তাহিক ছুটি বাদ)<br>
+        • প্রতিদিন কাজ = ৮ ঘণ্টা<br>
+        • মাসে মোট কর্মঘণ্টা = ২৬ × ৮ = ২০৮ ঘণ্টা<br>
+        • এক ঘণ্টার মূল বেতন = মূল বেতন ÷ ২০৮<br>
+        • <strong>ওভারটাইম রেট (প্রতি ঘণ্টা) = (মূল বেতন ÷ ২০৮) × ২</strong>
+      </p>
+
+      <div class="rules-summary-box">
+        <strong>সারাংশ (উদাহরণ: গ্রেড-৪, মোট ১৭,০০০ টাকা):</strong><br>
+        • মোট বেতন: ১৭,০০০ টাকা<br>
+        • মূল বেতন: ৯,১৮০ টাকা<br>
+        • বাড়িভাড়া ভাতা: ৪,৫৯০ টাকা<br>
+        • মোট নির্দিষ্ট ভাতা: ৩,২৩০ টাকা<br>
+        • ওভারটাইম প্রতি ঘণ্টা: ৮৮.২৭ টাকা
+      </div>
+    </div>
+    <div class="modal-buttons" style="margin-top: 15px;">
+      <button type="button" class="btn-modal-ok" onclick="closeRulesModal()">বন্ধ করুন</button>
+    </div>
+  </div>
+</div>
+
+<!-- Terms & Conditions Popup Modal -->
+<div id="termsModal" class="modal-overlay">
+  <div class="modal-box">
+    <div class="terms-modal-title">
+      📋 Terms & Conditions (শর্তাবলী ও নীতিমালা)
+    </div>
+    <div class="terms-modal-body">
+      <p><strong>১. ব্যবহারের শর্তাবলী:</strong> এই অ্যাপটি ব্যক্তিগত ওভারটাইম এবং বেতন হিসাব করার জন্য তৈরি করা হয়েছে। এটি কোনো দাপ্তরিক বা আইনি পে-রোল সিস্টেমের বিকল্প নয়।</p>
+      <p><strong>২. তথ্য সংরক্ষণ:</strong> আপনার প্রবেশ করানো সকল ডেটা সম্পূর্ণ সুরক্ষিতভাবে আপনার ব্রাউজারের নিজস্ব লোকাল স্টোরেজে (Local Storage) সংরক্ষিত থাকে।</p>
+      <p><strong>৩. স্বত্বাধিকার (Copyright):</strong> এই <strong>()</strong> </p>
+    </div>
+    <div class="modal-buttons" style="margin-top: 20px;">
+      <button type="button" class="btn-agree" onclick="closeTermsModal()">পড়েছি ও সম্মত আছি</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const otForm = document.getElementById('otForm');
+  const dateInput = document.getElementById('date');
+  const selectedDateText = document.getElementById('selectedDateText');
+  const badgeMonth = document.getElementById('badgeMonth');
+  const badgeDay = document.getElementById('badgeDay');
+
+  const dayTypeInput = document.getElementById('dayType');
+  const otHoursInput = document.getElementById('otHours');
+  const totalOtHoursEl = document.getElementById('totalOtHours');
+  const regularDutyDaysEl = document.getElementById('regularDutyDays');
+  const holidayDutyDaysEl = document.getElementById('holidayDutyDays');
+  const tiffinBillDaysEl = document.getElementById('tiffinBillDays');
+  const nightBillDaysEl = document.getElementById('nightBillDays');
+  const logTable = document.getElementById('logTable');
+
+  const grossSalaryInput = document.getElementById('grossSalary');
+  const tiffinRateInput = document.getElementById('tiffinRateInput');
+  const nightRateInput = document.getElementById('nightRateInput');
+  const attendanceBonusInput = document.getElementById('attendanceBonusInput');
+  const basicSalaryText = document.getElementById('basicSalaryText');
+  const houseRentText = document.getElementById('houseRentText');
+  const totalAmountText = document.getElementById('totalAmountText');
+  const calculatedOtRateEl = document.getElementById('calculatedOtRateEl');
+  const tiffinRow = document.getElementById('tiffinRow');
+  const nightRow = document.getElementById('nightRow');
+  const bonusRow = document.getElementById('bonusRow');
+  const totalTiffinAmountEl = document.getElementById('totalTiffinAmountEl');
+  const totalNightAmountEl = document.getElementById('totalNightAmountEl');
+  const totalBonusAmountEl = document.getElementById('totalBonusAmountEl');
+  const otRateText = document.getElementById('otRateText');
+  const totalEarningsEl = document.getElementById('totalEarningsEl');
+  const monthFilter = document.getElementById('monthFilter');
+  const archiveBtn = document.getElementById('archiveBtn');
+
+  const billsDropdownPanel = document.getElementById('billsDropdownPanel');
+  const billsChevron = document.getElementById('billsChevron');
+  const historyDropdownPanel = document.getElementById('historyDropdownPanel');
+  const historyDropdownLabel = document.getElementById('historyDropdownLabel');
+  const historyChevron = document.getElementById('historyChevron');
+  const importFileInput = document.getElementById('importFileInput');
+
+  const archiveModal = document.getElementById('archiveModal');
+  const warningModal = document.getElementById('warningModal');
+  const modalMsg = document.getElementById('modalMsg');
+  const modalConfirmBtn = document.getElementById('modalConfirmBtn');
+  const rulesModal = document.getElementById('rulesModal');
+  const termsModal = document.getElementById('termsModal');
+
+  const calendarModal = document.getElementById('calendarModal');
+  const calendarDays = document.getElementById('calendarDays');
+  const calMonthSelect = document.getElementById('calMonthSelect');
+  const calYearSelect = document.getElementById('calYearSelect');
+
+  const banglaDays = ['রবিবার', 'সোমবার', 'মঙ্গলবার', 'বুধবার', 'বৃহস্পতিবার', 'শুক্রবার', 'শনিবার'];
+  const banglaMonths = ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'];
+  const shortMonths = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+  const englishMonths = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+  const STORAGE_KEYS = [
+    'ot_logs_garments',
+    'gross_salary_garments',
+    'tiffin_bill_rate_garments',
+    'night_bill_rate_garments',
+    'attendance_bonus_garments'
+  ];
+
+  let calendarCurrentDate = new Date();
+
+  function parseLocalDate(dateString) {
+    if (!dateString || typeof dateString !== 'string') return new Date();
+    const parts = dateString.split('-');
+    if (parts.length === 3) {
+      return new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+    }
+    return new Date(dateString);
+  }
+
+  function formatLocalISO(d) {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
+  function toggleBillsDropdown() {
+    const isOpen = billsDropdownPanel.classList.toggle('open');
+    billsChevron.style.transform = isOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+  }
+
+  function toggleHistoryDropdown() {
+    const isOpen = historyDropdownPanel.classList.toggle('open');
+    historyChevron.style.transform = isOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+  }
+
+  function initCalendarDropdowns() {
+    calMonthSelect.innerHTML = banglaMonths.map((m, i) => `<option value="${i}">${m}</option>`).join('');
+    let yearOptions = '';
+    for (let y = 1900; y <= 2100; y++) {
+      yearOptions += `<option value="${y}">${y}</option>`;
+    }
+    calYearSelect.innerHTML = yearOptions;
+  }
+
+  function getLogs() {
+    try {
+      const raw = JSON.parse(localStorage.getItem('ot_logs_garments'));
+      return Array.isArray(raw) ? raw : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveLogs(logs) {
+    try {
+      localStorage.setItem('ot_logs_garments', JSON.stringify(logs));
+    } catch (e) {}
+  }
+
+  function getSavedGross() {
+    try { return localStorage.getItem('gross_salary_garments') || ''; } catch (e) { return ''; }
+  }
+
+  function getSavedTiffinRate() {
+    try { return localStorage.getItem('tiffin_bill_rate_garments') || ''; } catch (e) { return ''; }
+  }
+
+  function getSavedNightRate() {
+    try { return localStorage.getItem('night_bill_rate_garments') || ''; } catch (e) { return ''; }
+  }
+
+  function getSavedAttendanceBonus() {
+    try { return localStorage.getItem('attendance_bonus_garments') || ''; } catch (e) { return ''; }
+  }
+
+  function getDayName(dateString) {
+    const d = parseLocalDate(dateString);
+    return banglaDays[d.getDay()] || '';
+  }
+
+  function getMonthKey(dateString) {
+    const d = parseLocalDate(dateString);
+    const month = String(d.getMonth() + 1).padStart(2, '0');
+    return `${d.getFullYear()}-${month}`;
+  }
+
+  function getMonthLabelFromKey(monthKey) {
+    const [year, month] = monthKey.split('-');
+    const mIdx = Math.max(0, Math.min(11, parseInt(month, 10) - 1));
+    return `${banglaMonths[mIdx]} ${year}`;
+  }
+
+  function getMonthFileTag(monthKey) {
+    const [year, month] = monthKey.split('-');
+    const mIdx = Math.max(0, Math.min(11, parseInt(month, 10) - 1));
+    return `${englishMonths[mIdx]}_${year}`;
+  }
+
+  function setNextAvailableDate() {
+    const logs = getLogs();
+    let checkDate = new Date();
+    let guard = 0;
+
+    while (guard < 400) {
+      const dateStr = formatLocalISO(checkDate);
+      const exists = logs.some(l => l && l.date === dateStr);
+      if (!exists) {
+        setSelectedDate(dateStr);
+        break;
+      }
+      checkDate.setDate(checkDate.getDate() + 1);
+      guard++;
+    }
+  }
+
+  function setSelectedDate(dateStr) {
+    dateInput.value = dateStr;
+    const d = parseLocalDate(dateStr);
+    selectedDateText.textContent = `${d.getDate()} ${banglaMonths[d.getMonth()]} ${d.getFullYear()} (${getDayName(dateStr)})`;
+    badgeMonth.textContent = shortMonths[d.getMonth()];
+    badgeDay.textContent = d.getDate();
+
+    if (d.getDay() === 5) {
+      dayTypeInput.value = 'holiday';
+    } else {
+      dayTypeInput.value = 'regular';
+    }
+  }
+
+  function renderCalendar() {
+    const year = calendarCurrentDate.getFullYear();
+    const month = calendarCurrentDate.getMonth();
+
+    calMonthSelect.value = month;
+    calYearSelect.value = year;
+    calendarDays.innerHTML = '';
+
+    const firstDayIndex = new Date(year, month, 1).getDay();
+    const totalDays = new Date(year, month + 1, 0).getDate();
+    const todayStr = formatLocalISO(new Date());
+    const logs = getLogs();
+
+    for (let i = 0; i < firstDayIndex; i++) {
+      const emptyDiv = document.createElement('div');
+      calendarDays.appendChild(emptyDiv);
+    }
+
+    for (let day = 1; day <= totalDays; day++) {
+      const monthStr = String(month + 1).padStart(2, '0');
+      const dayStr = String(day).padStart(2, '0');
+      const fullDateStr = `${year}-${monthStr}-${dayStr}`;
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'calendar-day-btn';
+      btn.textContent = day;
+
+      if (fullDateStr === todayStr) {
+        btn.classList.add('is-today');
+      }
+
+      const isAlreadyLogged = logs.some(log => log && log.date === fullDateStr);
+      if (isAlreadyLogged) {
+        btn.classList.add('disabled');
+        btn.title = "এই তারিখের এন্ট্রি ইতোমধ্যেই সংরক্ষিত হয়েছে";
+      } else {
+        btn.onclick = () => {
+          setSelectedDate(fullDateStr);
+          closeCalendarModal();
+        };
+      }
+
+      calendarDays.appendChild(btn);
+    }
+  }
+
+  function onCalendarSelectChange() {
+    calendarCurrentDate.setFullYear(parseInt(calYearSelect.value, 10));
+    calendarCurrentDate.setMonth(parseInt(calMonthSelect.value, 10));
+    renderCalendar();
+  }
+
+  function openCalendarModal() {
+    if (dateInput.value) {
+      calendarCurrentDate = parseLocalDate(dateInput.value);
+    }
+    renderCalendar();
+    calendarModal.classList.add('active');
+  }
+
+  function closeCalendarModal() {
+    calendarModal.classList.remove('active');
+  }
+
+  function changeMonth(offset) {
+    calendarCurrentDate.setMonth(calendarCurrentDate.getMonth() + offset);
+    renderCalendar();
+  }
+
+  function updateMonthFilter() {
+    const logs = getLogs();
+    const months = new Set();
+    const currentKey = getMonthKey(formatLocalISO(new Date()));
+    months.add(currentKey);
+
+    logs.forEach(log => {
+      if (log && log.date) months.add(getMonthKey(log.date));
+    });
+
+    const sortedMonths = Array.from(months).sort().reverse();
+    const selectedMonth = monthFilter.value || currentKey;
+
+    monthFilter.innerHTML = sortedMonths.map(m => {
+      const monthLabel = getMonthLabelFromKey(m);
+      return `<option value="${m}" ${m === selectedMonth ? 'selected' : ''}>${monthLabel}</option>`;
+    }).join('');
+  }
+
+  function render() {
+    try {
+      const logs = getLogs();
+      const selectedMonth = monthFilter.value || getMonthKey(formatLocalISO(new Date()));
+
+      logTable.innerHTML = '';
+      let sumOT = 0;
+      let regularDaysCount = 0;
+      let holidayDaysCount = 0;
+      let tiffinDaysCount = 0;
+      let nightDaysCount = 0;
+
+      const filteredLogs = logs.filter(entry => entry && entry.date && getMonthKey(entry.date) === selectedMonth);
+      filteredLogs.sort((a, b) => parseLocalDate(b.date) - parseLocalDate(a.date));
+
+      historyDropdownLabel.textContent = `📋 ওভারটাইম হিস্ট্রি (${filteredLogs.length.toLocaleString('bn-BD')}টি এন্ট্রি)`;
+
+      filteredLogs.forEach(entry => {
+        const hrs = parseFloat(entry.otHours) || 0;
+        sumOT += hrs;
+
+        const d = parseLocalDate(entry.date);
+        const isFriday = d.getDay() === 5;
+        const isHoliday = entry.type === 'holiday';
+        if (isHoliday) {
+          holidayDaysCount++;
+        } else {
+          regularDaysCount++;
+        }
+
+        if (!isHoliday && !isFriday) {
+          if (hrs >= 4) tiffinDaysCount++;
+          if (hrs >= 7) nightDaysCount++;
+        }
+
+        const badgeClass = isHoliday ? 'badge-holiday' : 'badge-regular';
+        const badgeText = isHoliday ? 'ছুটির দিন' : 'নিয়মিত দিন';
+        const dayName = getDayName(entry.date);
+        const logIndex = logs.indexOf(entry);
+
+        let rowClass = '';
+        if (isHoliday) {
+          rowClass = hrs > 0 ? 'row-holiday-worked' : 'row-holiday-off';
+        }
+
+        const row = document.createElement('tr');
+        if (rowClass) row.className = rowClass;
+
+        row.innerHTML = `
+          <td>${entry.date}</td>
+          <td><strong>${dayName}</strong></td>
+          <td><span class="badge ${badgeClass}">${badgeText}</span></td>
+          <td><strong>${hrs}</strong></td>
+          <td>
+            <div class="action-menu-container">
+              <button type="button" class="btn-action-trigger" onclick="toggleActionMenu(event, ${logIndex})">⋮</button>
+              <div id="dropdown-${logIndex}" class="action-dropdown">
+                <button type="button" class="btn-edit" onclick="openEditModal(${logIndex})">✏️ এডিট</button>
+                <button type="button" class="btn-delete-menu" onclick="openDeleteModal(${logIndex})">🗑️ মুছুন</button>
+              </div>
+            </div>
+          </td>
+        `;
+        logTable.appendChild(row);
+      });
+
+      totalOtHoursEl.textContent = sumOT.toLocaleString('bn-BD');
+      regularDutyDaysEl.textContent = regularDaysCount.toLocaleString('bn-BD');
+      holidayDutyDaysEl.textContent = holidayDaysCount.toLocaleString('bn-BD');
+      tiffinBillDaysEl.textContent = tiffinDaysCount.toLocaleString('bn-BD');
+      nightBillDaysEl.textContent = nightDaysCount.toLocaleString('bn-BD');
+
+      calculateSalary(sumOT, tiffinDaysCount, nightDaysCount);
+    } catch (e) {}
+  }
+
+  function toggleActionMenu(event, index) {
+    event.stopPropagation();
+    document.querySelectorAll('.action-dropdown').forEach(el => {
+      if (el.id !== `dropdown-${index}`) el.classList.remove('show');
+    });
+    const dropdown = document.getElementById(`dropdown-${index}`);
+    if (dropdown) dropdown.classList.toggle('show');
+  }
+
+  document.addEventListener('click', () => {
+    document.querySelectorAll('.action-dropdown').forEach(el => el.classList.remove('show'));
+  });
+
+  function openArchiveModal() { archiveModal.classList.add('active'); }
+  function closeArchiveModal() { archiveModal.classList.remove('active'); }
+
+  function openRulesModal() { rulesModal.classList.add('active'); }
+  function closeRulesModal() { rulesModal.classList.remove('active'); }
+
+  function openTermsModal() { termsModal.classList.add('active'); }
+  function closeTermsModal() { termsModal.classList.remove('active'); }
+
+  function closeModal() {
+    warningModal.classList.remove('active');
+    modalConfirmBtn.textContent = 'OK';
+    modalConfirmBtn.className = 'btn-modal-ok';
+    importFileInput.value = '';
+  }
+
+  function openEditModal(index) {
+    const logs = getLogs();
+    const currentEntry = logs[index];
+    if (!currentEntry) return;
+    modalMsg.textContent = `আপনি কি ${currentEntry.date} তারিখের ওভারটাইম এন্ট্রিটি এডিট করতে চান?`;
+    modalConfirmBtn.className = "btn-modal-ok";
+    modalConfirmBtn.textContent = "OK";
+    modalConfirmBtn.onclick = () => confirmEditAction(index);
+    warningModal.classList.add('active');
+  }
+
+  function confirmEditAction(index) {
+    closeModal();
+    const logs = getLogs();
+    const currentEntry = logs[index];
+    if (!currentEntry) return;
+    const newHours = prompt(`${currentEntry.date} তারিখের জন্য নতুন ওভারটাইম ঘণ্টা লিখুন:`, currentEntry.otHours);
+
+    if (newHours !== null && newHours.trim() !== "" && !isNaN(parseFloat(newHours)) && parseFloat(newHours) >= 0) {
+      logs[index].otHours = parseFloat(newHours);
+      saveLogs(logs);
+      render();
+    }
+  }
+
+  function openDeleteModal(index) {
+    const logs = getLogs();
+    const currentEntry = logs[index];
+    if (!currentEntry) return;
+    modalMsg.textContent = `আপনি কি নিশ্চিত যে আপনি ${currentEntry.date} তারিখের এন্ট্রিটি মুছে ফেলতে চান?`;
+    modalConfirmBtn.className = "btn-modal-danger";
+    modalConfirmBtn.textContent = "OK";
+    modalConfirmBtn.onclick = () => confirmDeleteAction(index);
+    warningModal.classList.add('active');
+  }
+
+  function confirmDeleteAction(index) {
+    closeModal();
+    const logs = getLogs();
+    logs.splice(index, 1);
+    saveLogs(logs);
+    updateMonthFilter();
+    render();
+  }
+
+  function calculateSalary(sumOT, tiffinDaysCount = 0, nightDaysCount = 0) {
+    const grossSalary = parseFloat(grossSalaryInput.value) || 0;
+    const tiffinRate = parseFloat(tiffinRateInput.value) || 0;
+    const nightRate = parseFloat(nightRateInput.value) || 0;
+    const attendanceBonus = parseFloat(attendanceBonusInput.value) || 0;
+
+    try {
+      localStorage.setItem('gross_salary_garments', grossSalaryInput.value);
+      localStorage.setItem('tiffin_bill_rate_garments', tiffinRateInput.value);
+      localStorage.setItem('night_bill_rate_garments', nightRateInput.value);
+      localStorage.setItem('attendance_bonus_garments', attendanceBonusInput.value);
+    } catch (e) {}
+
+    const totalTiffinAmount = tiffinDaysCount * tiffinRate;
+    const totalNightAmount = nightDaysCount * nightRate;
+
+    tiffinRow.style.display = tiffinRate > 0 ? 'flex' : 'none';
+    nightRow.style.display = nightRate > 0 ? 'flex' : 'none';
+    bonusRow.style.display = attendanceBonus > 0 ? 'flex' : 'none';
+
+    totalTiffinAmountEl.textContent = `৳ ${totalTiffinAmount.toLocaleString('bn-BD', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+    totalNightAmountEl.textContent = `৳ ${totalNightAmount.toLocaleString('bn-BD', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+    totalBonusAmountEl.textContent = `৳ ${attendanceBonus.toLocaleString('bn-BD', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+
+    if (grossSalary <= 0) {
+      basicSalaryText.textContent = '৳ ০.০০';
+      houseRentText.textContent = '৳ ০.০০';
+      totalAmountText.textContent = '৳ ০.০০';
+      calculatedOtRateEl.textContent = '৳ ০.০০';
+      otRateText.textContent = '৳ ০.০০';
+      const fallbackEarnings = totalTiffinAmount + totalNightAmount + attendanceBonus;
+      totalEarningsEl.textContent = `৳ ${fallbackEarnings.toLocaleString('bn-BD', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+      return;
+    }
+
+    const totalAllowances = 3230;
+    const basicSalary = (grossSalary - totalAllowances) / 1.5;
+    const houseRent = basicSalary * 0.5;
+    const hourlyBasic = basicSalary / 208;
+    const otRate = hourlyBasic * 2;
+
+    const totalOtAmount = sumOT * otRate;
+    const totalEarnings = grossSalary + totalOtAmount + totalTiffinAmount + totalNightAmount + attendanceBonus;
+
+    basicSalaryText.textContent = `৳ ${basicSalary.toLocaleString('bn-BD', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+    houseRentText.textContent = `৳ ${houseRent.toLocaleString('bn-BD', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+    totalAmountText.textContent = `৳ ${totalAllowances.toLocaleString('bn-BD', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+    otRateText.textContent = `৳ ${otRate.toLocaleString('bn-BD', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+    calculatedOtRateEl.textContent = `৳ ${totalOtAmount.toLocaleString('bn-BD', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+    totalEarningsEl.textContent = `৳ ${totalEarnings.toLocaleString('bn-BD', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+  }
+
+  // ===== EXPORT DATA (JSON with Selected Month Name & Optional Folder Picker) =====
+  async function exportData() {
+    try {
+      const selectedMonth = monthFilter.value || getMonthKey(formatLocalISO(new Date()));
+      const monthLabel = getMonthLabelFromKey(selectedMonth);
+      const fileTag = getMonthFileTag(selectedMonth);
+      const fileName = `overtime_backup_${fileTag}.json`;
+
+      const backup = {
+        app: 'overtime_salary_tracker',
+        selectedMonth,
+        monthLabel,
+        exportedAt: new Date().toISOString(),
+        data: {}
+      };
+
+      STORAGE_KEYS.forEach(key => {
+        const val = localStorage.getItem(key);
+        if (val !== null) backup.data[key] = val;
+      });
+
+      const jsonText = JSON.stringify(backup, null, 2);
+
+      // ব্রাউজার সাপোর্ট করলে নিজে ফোল্ডার ও ফাইলের নাম বেছে সেভ করার সুযোগ
+      if (typeof window.showSaveFilePicker === 'function') {
+        try {
+          const handle = await window.showSaveFilePicker({
+            suggestedName: fileName,
+            types: [{
+              description: 'JSON Backup File',
+              accept: { 'application/json': ['.json'] }
+            }]
+          });
+          const writable = await handle.createWritable();
+          await writable.write(jsonText);
+          await writable.close();
+          alert(`ব্যাকআপ সফলভাবে সেভ হয়েছে! (${monthLabel})`);
+          return;
+        } catch (pickerErr) {
+          if (pickerErr && pickerErr.name === 'AbortError') return;
+        }
+      }
+
+      // অন্য ব্রাউজার / মোবাইলের জন্য সাধারণ ডাউনলোড
+      const blob = new Blob([jsonText], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    } catch (e) {
+      alert('ডেটা এক্সপোর্ট করতে সমস্যা হয়েছে!');
+    }
+  }
+
+  // ===== IMPORT DATA (WARNING AFTER FILE SELECT) =====
+  function triggerImport() {
+    importFileInput.value = '';
+    importFileInput.click();
+  }
+
+  function importData(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        const parsed = JSON.parse(e.target.result);
+        const source = parsed && typeof parsed.data === 'object' && parsed.data !== null ? parsed.data : parsed;
+
+        const hasValidKey = STORAGE_KEYS.some(key => Object.prototype.hasOwnProperty.call(source, key));
+        if (!hasValidKey) {
+          alert('সঠিক ব্যাকআপ ফাইল নির্বাচন করুন!');
+          importFileInput.value = '';
+          return;
+        }
+
+        // ফাইল সিলেক্ট ও যাচাইয়ের পরে ওয়ার্নিং দেখানো
+        modalMsg.textContent = '⚠️ সতর্কতা: নতুন ডেটা ইমপোর্ট করলে আপনার আগের সব ডেটা মুছে যাবে। আপনি কি সম্মত?';
+        modalConfirmBtn.className = 'btn-modal-danger';
+        modalConfirmBtn.textContent = 'হ্যাঁ, ইমপোর্ট করুন';
+        modalConfirmBtn.onclick = () => {
+          closeModal();
+
+          // আগের সব অ্যাপ ডেটা মুছে নতুন ডেটা বসানো
+          STORAGE_KEYS.forEach(key => localStorage.removeItem(key));
+          STORAGE_KEYS.forEach(key => {
+            if (Object.prototype.hasOwnProperty.call(source, key)) {
+              localStorage.setItem(key, source[key]);
+            }
+          });
+
+          grossSalaryInput.value = getSavedGross();
+          tiffinRateInput.value = getSavedTiffinRate();
+          nightRateInput.value = getSavedNightRate();
+          attendanceBonusInput.value = getSavedAttendanceBonus();
+          updateMonthFilter();
+          setNextAvailableDate();
+          render();
+          importFileInput.value = '';
+          alert('ডেটা সফলভাবে ইমপোর্ট করা হয়েছে!');
+        };
+
+        closeArchiveModal();
+        warningModal.classList.add('active');
+      } catch (err) {
+        alert('ফাইলটি পড়া যায়নি। অনুগ্রহ করে সঠিক JSON ব্যাকআপ ফাইল দিন।');
+        importFileInput.value = '';
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  // ===== GENERATE PDF FOR SELECTED MONTH (BLANK PAGE FIXED) =====
+  function downloadMonthPDF() {
+    if (typeof html2pdf === 'undefined') {
+      alert('PDF লাইব্রেরি লোড হয়নি। ইন্টারনেট সংযোগ চেক করে পেজটি রিলোড করুন।');
+      return;
+    }
+
+    const selectedMonth = monthFilter.value || getMonthKey(formatLocalISO(new Date()));
+    const monthLabel = getMonthLabelFromKey(selectedMonth);
+    const logs = getLogs();
+    const filteredLogs = logs
+      .filter(entry => entry && entry.date && getMonthKey(entry.date) === selectedMonth)
+      .sort((a, b) => parseLocalDate(a.date) - parseLocalDate(b.date));
+
+    const sumOT = filteredLogs.reduce((acc, curr) => acc + (parseFloat(curr.otHours) || 0), 0);
+    let regularDaysCount = 0;
+    let holidayDaysCount = 0;
+    let tiffinDaysCount = 0;
+    let nightDaysCount = 0;
+
+    filteredLogs.forEach(entry => {
+      const hrs = parseFloat(entry.otHours) || 0;
+      const d = parseLocalDate(entry.date);
+      const isFriday = d.getDay() === 5;
+      const isHoliday = entry.type === 'holiday';
+      if (isHoliday) {
+        holidayDaysCount++;
+      } else {
+        regularDaysCount++;
+      }
+      if (!isHoliday && !isFriday) {
+        if (hrs >= 4) tiffinDaysCount++;
+        if (hrs >= 7) nightDaysCount++;
+      }
+    });
+
+    const grossSalary = parseFloat(grossSalaryInput.value) || 0;
+    const tiffinRate = parseFloat(tiffinRateInput.value) || 0;
+    const nightRate = parseFloat(nightRateInput.value) || 0;
+    const attendanceBonus = parseFloat(attendanceBonusInput.value) || 0;
+
+    const totalAllowances = grossSalary > 0 ? 3230 : 0;
+    const basicSalary = grossSalary > 0 ? (grossSalary - 3230) / 1.5 : 0;
+    const houseRent = basicSalary * 0.5;
+    const otRate = basicSalary > 0 ? (basicSalary / 208) * 2 : 0;
+    const totalOtAmount = sumOT * otRate;
+    const totalTiffinAmount = tiffinDaysCount * tiffinRate;
+    const totalNightAmount = nightDaysCount * nightRate;
+    const totalEarnings = grossSalary + totalOtAmount + totalTiffinAmount + totalNightAmount + attendanceBonus;
+
+    const fmt = (n) => `৳ ${n.toLocaleString('bn-BD', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+    const rowsHtml = filteredLogs.length > 0
+      ? filteredLogs.map(entry => {
+          const isHoliday = entry.type === 'holiday';
+          const bg = isHoliday ? (parseFloat(entry.otHours) > 0 ? '#dcfce7' : '#fef9c3') : '#ffffff';
+          return `
+            <tr style="background:${bg};">
+              <td style="padding:7px 8px;border:1px solid #cbd5e1;color:#0f172a;">${entry.date}</td>
+              <td style="padding:7px 8px;border:1px solid #cbd5e1;color:#0f172a;">${getDayName(entry.date)}</td>
+              <td style="padding:7px 8px;border:1px solid #cbd5e1;color:#0f172a;">${isHoliday ? 'ছুটির দিন' : 'নিয়মিত দিন'}</td>
+              <td style="padding:7px 8px;border:1px solid #cbd5e1;text-align:right;font-weight:bold;color:#0f172a;">${parseFloat(entry.otHours) || 0}</td>
+            </tr>
+          `;
+        }).join('')
+      : `<tr><td colspan="4" style="padding:12px;border:1px solid #cbd5e1;text-align:center;color:#64748b;">এই মাসে কোনো ওভারটাইম এন্ট্রি নেই।</td></tr>`;
+
+    const stage = document.createElement('div');
+    stage.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,0.85);overflow:auto;display:flex;justify-content:center;align-items:flex-start;padding:16px;';
+
+    const pdfWrapper = document.createElement('div');
+    pdfWrapper.style.cssText = 'width:700px;max-width:700px;padding:24px;background:#ffffff;color:#0f172a;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;box-sizing:border-box;';
+    pdfWrapper.innerHTML = `
+      <div style="text-align:center;border-bottom:2px solid #2563eb;padding-bottom:10px;margin-bottom:16px;">
+        <h2 style="margin:0;color:#1d4ed8;font-size:20px;">ওভারটাইম ও বেতন রিপোর্ট</h2>
+        <p style="margin:4px 0 0;font-size:14px;color:#334155;">মাস: <strong>${monthLabel}</strong></p>
+      </div>
+
+      <table style="width:100%;border-collapse:collapse;margin-bottom:16px;font-size:13px;color:#0f172a;">
+        <tr style="background:#f1f5f9;">
+          <td style="padding:8px;border:1px solid #cbd5e1;">মোট ওভারটাইম: <strong>${sumOT.toLocaleString('bn-BD')} ঘণ্টা</strong></td>
+          <td style="padding:8px;border:1px solid #cbd5e1;">নিয়মিত ডিউটি: <strong>${regularDaysCount.toLocaleString('bn-BD')} দিন</strong></td>
+        </tr>
+        <tr>
+          <td style="padding:8px;border:1px solid #cbd5e1;">ছুটির ডিউটি: <strong>${holidayDaysCount.toLocaleString('bn-BD')} দিন</strong></td>
+          <td style="padding:8px;border:1px solid #cbd5e1;">টিফিন / নাইট বিল: <strong>${tiffinDaysCount.toLocaleString('bn-BD')} / ${nightDaysCount.toLocaleString('bn-BD')} দিন</strong></td>
+        </tr>
+      </table>
+
+      <h3 style="margin:0 0 8px;font-size:15px;color:#0f172a;text-align:left;">বেতন ও আয়ের বিবরণ</h3>
+      <table style="width:100%;border-collapse:collapse;margin-bottom:18px;font-size:13px;color:#0f172a;">
+        <tr><td style="padding:6px 8px;border:1px solid #cbd5e1;">মোট বেতন (Gross Salary)</td><td style="padding:6px 8px;border:1px solid #cbd5e1;text-align:right;">${fmt(grossSalary)}</td></tr>
+        <tr><td style="padding:6px 8px;border:1px solid #cbd5e1;">মূল বেতন (Basic)</td><td style="padding:6px 8px;border:1px solid #cbd5e1;text-align:right;">${fmt(basicSalary)}</td></tr>
+        <tr><td style="padding:6px 8px;border:1px solid #cbd5e1;">বাড়ি ভাড়া (৫০%)</td><td style="padding:6px 8px;border:1px solid #cbd5e1;text-align:right;">${fmt(houseRent)}</td></tr>
+        <tr><td style="padding:6px 8px;border:1px solid #cbd5e1;">নির্ধারিত ভাতা</td><td style="padding:6px 8px;border:1px solid #cbd5e1;text-align:right;">${fmt(totalAllowances)}</td></tr>
+        <tr><td style="padding:6px 8px;border:1px solid #cbd5e1;">ওভারটাইম রেট (প্রতি ঘণ্টা)</td><td style="padding:6px 8px;border:1px solid #cbd5e1;text-align:right;">${fmt(otRate)}</td></tr>
+        <tr><td style="padding:6px 8px;border:1px solid #cbd5e1;">মোট ওভারটাইমের টাকা</td><td style="padding:6px 8px;border:1px solid #cbd5e1;text-align:right;">${fmt(totalOtAmount)}</td></tr>
+        ${tiffinRate > 0 ? `<tr><td style="padding:6px 8px;border:1px solid #cbd5e1;">মোট টিফিন বিল</td><td style="padding:6px 8px;border:1px solid #cbd5e1;text-align:right;">${fmt(totalTiffinAmount)}</td></tr>` : ''}
+        ${nightRate > 0 ? `<tr><td style="padding:6px 8px;border:1px solid #cbd5e1;">মোট নাইট বিল</td><td style="padding:6px 8px;border:1px solid #cbd5e1;text-align:right;">${fmt(totalNightAmount)}</td></tr>` : ''}
+        ${attendanceBonus > 0 ? `<tr><td style="padding:6px 8px;border:1px solid #cbd5e1;">হাজিরা বোনাস</td><td style="padding:6px 8px;border:1px solid #cbd5e1;text-align:right;">${fmt(attendanceBonus)}</td></tr>` : ''}
+        <tr style="background:#dcfce7;font-weight:bold;">
+          <td style="padding:8px;border:1px solid #cbd5e1;">মোট প্রাপ্ত আয়</td>
+          <td style="padding:8px;border:1px solid #cbd5e1;text-align:right;color:#15803d;">${fmt(totalEarnings)}</td>
+        </tr>
+      </table>
+
+      <h3 style="margin:0 0 8px;font-size:15px;color:#0f172a;text-align:left;">ওভারটাইম হিস্ট্রি (${filteredLogs.length.toLocaleString('bn-BD')}টি এন্ট্রি)</h3>
+      <table style="width:100%;border-collapse:collapse;font-size:12px;color:#0f172a;">
+        <thead>
+          <tr style="background:#1e293b;color:#ffffff;">
+            <th style="padding:8px;border:1px solid #cbd5e1;text-align:left;background:#1e293b;color:#ffffff;">তারিখ</th>
+            <th style="padding:8px;border:1px solid #cbd5e1;text-align:left;background:#1e293b;color:#ffffff;">দিন</th>
+            <th style="padding:8px;border:1px solid #cbd5e1;text-align:left;background:#1e293b;color:#ffffff;">ধরন</th>
+            <th style="padding:8px;border:1px solid #cbd5e1;text-align:right;background:#1e293b;color:#ffffff;">ঘণ্টা</th>
+          </tr>
+        </thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+
+      <p style="margin-top:18px;font-size:11px;color:#64748b;text-align:center;">
+        Designed & Developed by MD. SHAHAJAN ISLAM
+      </p>
+    `;
+
+    closeArchiveModal();
+    stage.appendChild(pdfWrapper);
+    document.body.appendChild(stage);
+
+    const opt = {
+      margin: 8,
+      filename: `overtime_report_${getMonthFileTag(selectedMonth)}.pdf`,
+      image: { type: 'jpeg', quality: 0.98 },
+      html2canvas: {
+        scale: 2,
+        useCORS: true,
+        backgroundColor: '#ffffff',
+        scrollX: 0,
+        scrollY: 0
+      },
+      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+    };
+
+    setTimeout(() => {
+      html2pdf()
+        .set(opt)
+        .from(pdfWrapper)
+        .save()
+        .then(() => {
+          if (stage.parentNode) document.body.removeChild(stage);
+        })
+        .catch(() => {
+          if (stage.parentNode) document.body.removeChild(stage);
+          alert('PDF তৈরি করতে সমস্যা হয়েছে।');
+        });
+    }, 150);
+  }
+
+  otForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const selectedDate = dateInput.value;
+    const otHours = parseFloat(otHoursInput.value);
+    const dayType = dayTypeInput.value;
+
+    const logs = getLogs();
+    const isDuplicate = logs.some(entry => entry && entry.date === selectedDate);
+    if (isDuplicate) {
+      alert("এই তারিখের এন্ট্রি আগেই সংরক্ষণ করা হয়েছে!");
+      return;
+    }
+
+    logs.push({ date: selectedDate, type: dayType, otHours: isNaN(otHours) ? 0 : otHours });
+    saveLogs(logs);
+
+    otHoursInput.value = '';
+    setNextAvailableDate();
+    updateMonthFilter();
+    monthFilter.value = getMonthKey(selectedDate);
+    render();
+  });
+
+  function recalculateCurrentMonth() {
+    const logs = getLogs();
+    const selectedMonth = monthFilter.value || getMonthKey(formatLocalISO(new Date()));
+    const filteredLogs = logs.filter(entry => entry && entry.date && getMonthKey(entry.date) === selectedMonth);
+    const sumOT = filteredLogs.reduce((acc, curr) => acc + (parseFloat(curr.otHours) || 0), 0);
+
+    let tiffinDaysCount = 0;
+    let nightDaysCount = 0;
+    filteredLogs.forEach(entry => {
+      const hrs = parseFloat(entry.otHours) || 0;
+      const d = parseLocalDate(entry.date);
+      const isFriday = d.getDay() === 5;
+      const isHoliday = entry.type === 'holiday';
+      if (!isHoliday && !isFriday) {
+        if (hrs >= 4) tiffinDaysCount++;
+        if (hrs >= 7) nightDaysCount++;
+      }
+    });
+
+    calculateSalary(sumOT, tiffinDaysCount, nightDaysCount);
+  }
+
+  grossSalaryInput.addEventListener('input', recalculateCurrentMonth);
+  tiffinRateInput.addEventListener('input', recalculateCurrentMonth);
+  nightRateInput.addEventListener('input', recalculateCurrentMonth);
+  attendanceBonusInput.addEventListener('input', recalculateCurrentMonth);
+
+  monthFilter.addEventListener('change', render);
+
+  archiveBtn.addEventListener('click', () => {
+    openArchiveModal();
+  });
+
+  initCalendarDropdowns();
+  grossSalaryInput.value = getSavedGross();
+  tiffinRateInput.value = getSavedTiffinRate();
+  nightRateInput.value = getSavedNightRate();
+  attendanceBonusInput.value = getSavedAttendanceBonus();
+  setNextAvailableDate();
+  updateMonthFilter();
+  render();
+</script>
+
+</body>
+</html>
